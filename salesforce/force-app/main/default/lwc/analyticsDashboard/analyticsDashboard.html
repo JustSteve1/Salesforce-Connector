@@ -1,0 +1,291 @@
+<template>
+  <div class="dashboard-root">
+    <template if:true={showBackdrop}>
+      <button type="button" class="sidebar-backdrop" aria-label="Close sidebar" onclick={handleBackdropClick}></button>
+    </template>
+
+    <aside class={sidebarClass}>
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <lightning-icon icon-name="utility:chart" size="x-small" variant="inverse"></lightning-icon>
+          </div>
+          <span class="brand-name">Nexus Analytics</span>
+        </div>
+        <button type="button" class="sidebar-close" aria-label="Close menu" onclick={handleSidebarClose}>
+          <lightning-icon icon-name="utility:close" size="x-small" variant="inverse"></lightning-icon>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <template for:each={navItems} for:item="item">
+          <button
+            key={item.id}
+            type="button"
+            class={item.navClass}
+            data-id={item.id}
+            onclick={handleNavClick}
+          >
+            <lightning-icon icon-name={item.icon} size="x-small" class="nav-icon"></lightning-icon>
+            <span>{item.label}</span>
+          </button>
+        </template>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="upgrade-card">
+          <p class="upgrade-title">Pro Plan</p>
+          <p class="upgrade-copy">Unlock advanced reports and team features.</p>
+          <button type="button" class="upgrade-button">Upgrade</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="top-header">
+        <div class="header-left">
+          <button type="button" class="menu-button" aria-label="Open menu" onclick={handleMenuClick}>
+            <lightning-icon icon-name="utility:rows" size="small"></lightning-icon>
+          </button>
+          <div class="search-wrap">
+            <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
+            <input type="search" class="search-input" placeholder="Search metrics, reports..." />
+          </div>
+        </div>
+        <div class="header-right">
+          <button type="button" class="icon-button" aria-label="Notifications">
+            <lightning-icon icon-name="utility:notification" size="small"></lightning-icon>
+            <span class="notification-dot"></span>
+          </button>
+          <span class="header-divider"></span>
+          <button type="button" class="profile-button">
+            <span class="profile-avatar">AK</span>
+            <span class="profile-meta">
+              <span class="profile-name">Alex Kim</span>
+              <span class="profile-role">Admin</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="content-inner">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Dashboard Overview</h1>
+              <p class="page-subtitle">Welcome back — here's what's happening with your store today.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn-secondary">
+                <lightning-icon icon-name="utility:event" size="x-small"></lightning-icon>
+                Last 30 days
+              </button>
+              <button type="button" class="btn-primary">
+                <lightning-icon icon-name="utility:download" size="x-small" variant="inverse"></lightning-icon>
+                Export
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <template for:each={kpiMetrics} for:item="metric">
+              <article key={metric.id} class="stat-card">
+                <div class="stat-card-top">
+                  <div class="stat-icon-wrap">
+                    <lightning-icon icon-name={metric.iconName} size="small"></lightning-icon>
+                  </div>
+                  <span class={metric.badgeClass}>
+                    <template if:true={metric.isPositive}>↑</template>
+                    <template if:false={metric.isPositive}>↓</template>
+                    {metric.changeAbs}%
+                  </span>
+                </div>
+                <p class="stat-label">{metric.label}</p>
+                <p class="stat-value">{metric.value}</p>
+                <p class="stat-meta">{metric.changeLabel}</p>
+              </article>
+            </template>
+          </div>
+
+          <section class="card chart-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Revenue Overview</h2>
+                <p class="card-subtitle">Monthly revenue and visitor trends</p>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="legend-dot legend-revenue"></span>Revenue</span>
+                <span class="legend-item"><span class="legend-dot legend-visitors"></span>Visitors</span>
+              </div>
+            </div>
+            <div class="revenue-chart">
+              <div class="y-axis">
+                <template for:each={revenueYAxis} for:item="tick">
+                  <span key={tick} class="y-tick">{tick}</span>
+                </template>
+              </div>
+              <div class="chart-area">
+                <svg viewBox="0 0 760 220" class="line-chart" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.2"></stop>
+                      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"></stop>
+                    </linearGradient>
+                    <linearGradient id="visitorsGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.15"></stop>
+                      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"></stop>
+                    </linearGradient>
+                  </defs>
+                  <g class="grid-lines">
+                    <line x1="0" y1="55" x2="760" y2="55"></line>
+                    <line x1="0" y1="110" x2="760" y2="110"></line>
+                    <line x1="0" y1="165" x2="760" y2="165"></line>
+                  </g>
+                  <path d={visitorsAreaPath} fill="url(#visitorsGradient)"></path>
+                  <path d={revenueAreaPath} fill="url(#revenueGradient)"></path>
+                  <path d={visitorsLinePath} fill="none" stroke="#a78bfa" stroke-width="2"></path>
+                  <path d={revenueLinePath} fill="none" stroke="#6366f1" stroke-width="2.5"></path>
+                </svg>
+                <div class="x-axis">
+                  <template for:each={revenueMonths} for:item="month">
+                    <span key={month} class="x-tick">{month}</span>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="charts-row">
+            <section class="card category-card">
+              <div class="card-header-block">
+                <h2 class="card-title">Sales by Category</h2>
+                <p class="card-subtitle">Revenue breakdown across product categories</p>
+              </div>
+              <div class="category-list">
+                <template for:each={categoryBars} for:item="cat">
+                  <div key={cat.category} class="category-row">
+                    <span class="category-label">{cat.category}</span>
+                    <div class="category-bar-track">
+                      <div class="category-bar-fill" style={cat.barStyle} data-fill={cat.fill}></div>
+                    </div>
+                    <span class="category-value">{cat.salesLabel}</span>
+                  </div>
+                </template>
+              </div>
+            </section>
+
+            <section class="card traffic-card">
+              <div class="card-header-block">
+                <h2 class="card-title">Traffic Sources</h2>
+                <p class="card-subtitle">Where your visitors come from</p>
+              </div>
+              <div class="donut-wrap">
+                <svg viewBox="0 0 200 200" class="donut-chart">
+                  <g transform="translate(100, 100) rotate(-90)">
+                    <template for:each={donutSegments} for:item="seg">
+                      <circle
+                        key={seg.name}
+                        r="70"
+                        cx="0"
+                        cy="0"
+                        fill="none"
+                        stroke={seg.fill}
+                        stroke-width="24"
+                        stroke-dasharray={seg.dashArray}
+                        stroke-dashoffset={seg.dashOffset}
+                      ></circle>
+                    </template>
+                  </g>
+                </svg>
+                <div class="donut-center">
+                  <span class="donut-total">{trafficTotal}%</span>
+                  <span class="donut-label">Total traffic</span>
+                </div>
+              </div>
+              <div class="traffic-legend">
+                <template for:each={trafficSources} for:item="source">
+                  <div key={source.name} class="traffic-row">
+                    <span class="traffic-name">
+                      <span class="legend-dot" style={source.dotStyle}></span>
+                      {source.name}
+                    </span>
+                    <span class="traffic-value">{source.value}%</span>
+                  </div>
+                </template>
+              </div>
+            </section>
+          </div>
+
+          <div class="bottom-row">
+            <section class="card table-card">
+              <div class="card-header-block bordered">
+                <h2 class="card-title">Top Products</h2>
+                <p class="card-subtitle">Best performing products this month</p>
+              </div>
+              <div class="table-wrap">
+                <table class="products-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th class="text-right">Units Sold</th>
+                      <th class="text-right">Revenue</th>
+                      <th class="text-right">Trend</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template for:each={topProducts} for:item="product">
+                      <tr key={product.id}>
+                        <td>
+                          <div class="product-cell">
+                            <span class="product-rank">{product.rank}</span>
+                            <span class="product-name">{product.name}</span>
+                          </div>
+                        </td>
+                        <td><span class="category-pill">{product.category}</span></td>
+                        <td class="text-right">{product.unitsFormatted}</td>
+                        <td class="text-right revenue-cell">{product.revenueFormatted}</td>
+                        <td class="text-right">
+                          <span class={product.trendClass}>
+                            <template if:true={product.isPositive}>↑</template>
+                            <template if:false={product.isPositive}>↓</template>
+                            {product.trendAbs}%
+                          </span>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="card activity-card">
+              <div class="card-header-block bordered">
+                <h2 class="card-title">Recent Activity</h2>
+                <p class="card-subtitle">Latest customer actions and events</p>
+              </div>
+              <ul class="activity-list">
+                <template for:each={recentActivity} for:item="item">
+                  <li key={item.id} class="activity-item">
+                    <span class={item.colorClass}>{item.avatar}</span>
+                    <div class="activity-body">
+                      <p class="activity-text">
+                        <span class="activity-user">{item.user}</span>
+                        {item.action}
+                        <span class="activity-target">{item.target}</span>
+                      </p>
+                      <p class="activity-time">{item.time}</p>
+                    </div>
+                  </li>
+                </template>
+              </ul>
+              <div class="activity-footer">
+                <button type="button" class="view-all-button">View all activity</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</template>
